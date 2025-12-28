@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프롬프트 엔지니어링과 생성형 AI 활용의 실제</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #475569;
+            --bg-light: #f8fafc;
+            --card-border: #e2e8f0;
+        }
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-light);
+            color: #1e293b;
+            line-height: 1.7;
+            padding-top: 80px; /* Navbar height */
+        }
+
+        /* Navbar & Sidebar */
+        .navbar-custom {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: calc(100vh - 100px);
+            overflow-y: auto;
+            padding-right: 20px;
+        }
+
+        .nav-link-custom {
+            color: var(--secondary-color);
+            padding: 8px 16px;
+            border-left: 2px solid transparent;
+            transition: all 0.2s;
+            display: block;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            background-color: #eff6ff;
+            font-weight: 500;
+        }
+
+        /* Content Styling */
+        .main-content {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            margin-bottom: 40px;
+        }
+
+        h1.main-title {
+            font-weight: 800;
+            color: #1e3a8a;
+            margin-bottom: 10px;
+        }
+
+        h2.section-header {
+            color: var(--primary-color);
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-top: 40px;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        h3.sub-header {
+            color: #334155;
+            font-weight: 600;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        /* Boxes */
+        .example-box {
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .tip-box {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .warning-box {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .comparison-table th {
+            background-color: #f1f5f9;
+        }
+
+        .prompt-code {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin: 15px 0;
+        }
+
+        /* Elements */
+        .costar-badge {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            line-height: 30px;
+            text-align: center;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .check-list li {
+            margin-bottom: 8px;
+        }
+        
+        .check-list i {
+            color: var(--primary-color);
+            margin-right: 8px;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 991px) {
+            .sidebar {
+                display: none; /* Hide sidebar on mobile */
+            }
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body data-bs-spy="scroll" data-bs-target="#sidebar-nav" data-bs-offset="100">
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold text-primary" href="#">
+                <i class="fas fa-robot me-2"></i>AI 활용 안내서
+            </a>
+            <span class="navbar-text ms-auto d-none d-sm-block text-secondary">
+                교사 조기석
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <div class="col-lg-2 d-none d-lg-block">
+                <nav id="sidebar-nav" class="sidebar">
+                    <div class="fw-bold text-uppercase text-secondary mb-3 small ps-3">목차</div>
+                    <a class="nav-link-custom active" href="#intro">1. 프롬프트 엔지니어링이란?</a>
+                    <a class="nav-link-custom" href="#costar">2. COSTAR 프레임워크</a>
+                    <a class="nav-link-custom" href="#markdown">3. 마크다운 문법</a>
+                    <a class="nav-link-custom" href="#storybook">4. 구글 제미나이 스토리북</a>
+                    <a class="nav-link-custom" href="#image-gen">5. 이미지 생성과 편집</a>
+                    <a class="nav-link-custom" href="#vibe-coding">6. 바이브 코딩</a>
+                    <a class="nav-link-custom" href="#canvas">7. 구글 제미나이 캔바스</a>
+                </nav>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-lg-8 offset-lg-0 mx-auto">
+                <div class="main-content">
+                    
+                    <!-- Header -->
+                    <div class="text-center mb-5 pb-4 border-bottom">
+                        <h1 class="main-title display-5">프롬프트 엔지니어링과<br>생성형 인공지능 활용의 실제</h1>
+                        <p class="lead text-secondary mt-3">AI 활용 안내서 (교사 조기석)</p>
+                    </div>
+
+                    <!-- 1. 프롬프트 엔지니어링 -->
+                    <section id="intro">
+                        <h2 class="section-header">1. 프롬프트 엔지니어링이란?</h2>
+                        
+                        <div class="mb-4">
+                            <h3 class="sub-header">AI와 대화하는 기술</h3>
+                            <p>프롬프트 엔지니어링은 AI에게 원하는 결과를 얻기 위해 효과적인 질문이나 명령을 작성하는 기술입니다. 좋은 프롬프트는 AI의 성능을 극대화하고, 교육 현장에서 실질적인 도움을 받을 수 있게 합니다.</p>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="warning-box h-100">
+                                    <h5 class="fw-bold text-danger"><i class="fas fa-times-circle me-2"></i>모호한 프롬프트</h5>
+                                    <p class="mb-1">"수업 자료 만들어줘"</p>
+                                    <hr>
+                                    <p class="small text-muted mb-0">→ 일반적이고 막연한 결과</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="example-box h-100">
+                                    <h5 class="fw-bold text-primary"><i class="fas fa-check-circle me-2"></i>명확한 프롬프트</h5>
+                                    <p class="mb-1">"3학년 과학 지층과 화석 단원의 도입을 위한 5분짜리 이야기를 만들어줘. 주인공은 공룡을 좋아하는 초등학생이야."</p>
+                                    <hr>
+                                    <p class="small text-muted mb-0">→ 구체적이고 실용적인 결과</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-light border-0">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold mb-3"><i class="fas fa-star text-warning me-2"></i>좋은 프롬프트의 핵심 요소</h5>
+                                <ul class="list-unstyled check-list mb-0">
+                                    <li><i class="fas fa-check"></i><strong>명확성 (Clarity)</strong>: 구체적이고 분명한 요청</li>
+                                    <li><i class="fas fa-check"></i><strong>구체성 (Specificity)</strong>: 대상, 목적, 형식의 세부 사항 포함</li>
+                                    <li><i class="fas fa-check"></i><strong>맥락 제공 (Context)</strong>: 배경 정보와 상황 설명</li>
+                                    <li><i class="fas fa-check"></i><strong>예시 활용 (Examples)</strong>: 원하는 결과의 샘플 제시</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 2. COSTAR 프레임워크 -->
+                    <section id="costar">
+                        <h2 class="section-header">2. COSTAR 프레임워크</h2>
+                        <p class="mb-4">COSTAR는 6가지 핵심 요소의 머리글자를 따서 만든 프롬프트 작성 프레임워크입니다. 이 프레임워크를 활용하면 AI로부터 더 정확하고 유용한 답변을 얻을 수 있습니다.</p>
+
+                        <div class="row g-3 mb-4">
+                            <!-- C -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body text-center">
+                                        <div class="costar-badge mb-2">C</div>
+                                        <h5 class="fw-bold">Context (맥락)</h5>
+                                        <p class="small text-secondary mb-0">배경 정보 제공</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- O -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body text-center">
+                                        <div class="costar-badge mb-2">O</div>
+                                        <h5 class="fw-bold">Objective (목적)</h5>
+                                        <p class="small text-secondary mb-0">달성하고자 하는 목표</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- S -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body text-center">
+                                        <div class="costar-badge mb-2">S</div>
+                                        <h5 class="fw-bold">Style (스타일)</h5>
+                                        <p class="small text-secondary mb-0">원하는 작성 방식</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- T -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body text-center">
+                                        <div class="costar-badge mb-2">T</div>
+                                        <h5 class="fw-bold">Tone (어조)</h5>
+                                        <p class="small text-secondary mb-0">말투와 분위기</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- A -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body text-center">
+                                        <div class="costar-badge mb-2">A</div>
+                                        <h5 class="fw-bold">Audience (대상)</h5>
+                                        <p class="small text-secondary mb-0">콘텐츠를 받을 대상</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- R -->
+                            <div class="col-md-4">
+                                <div class="card h-100 border-primary">
+                                    <div class="card-body text-center">
+                                        <div class="costar-badge mb-2">R</div>
+                                        <h5 class="fw-bold">Response (응답)</h5>
+                                        <p class="small text-secondary mb-0">원하는 결과물의 형태</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <div class="card">
+                                    <div class="card-header bg-white fw-bold">COSTAR 적용 비교</div>
+                                    <div class="card-body">
+                                        <div class="mb-3 p-3 bg-light rounded">
+                                            <span class="badge bg-danger mb-2">적용 전</span><br>
+                                            "학부모님께 보낼 가정통신문 써줘."<br>
+                                            <small class="text-danger">→ 너무 막연하고 구체성이 부족함</small>
+                                        </div>
+                                        <div class="p-3 bg-primary bg-opacity-10 rounded">
+                                            <span class="badge bg-primary mb-2">적용 후</span>
+                                            <ul class="list-unstyled small mb-0 mt-2">
+                                                <li><strong>[C 맥락]</strong> 3학년 담임교사로서</li>
+                                                <li><strong>[O 목적]</strong> 다음 주 현장체험학습 안내를 위해</li>
+                                                <li><strong>[S 스타일]</strong> 공식적이고 정중한 문체로</li>
+                                                <li><strong>[T 어조]</strong> 친근하면서도 예의 바른 톤으로</li>
+                                                <li><strong>[A 대상]</strong> 초등학교 3학년 학부모님들께</li>
+                                                <li><strong>[R 응답]</strong> A4 1장 분량의 가정통신문을 작성해주세요. (포함 내용: 장소(과학관), 날짜, 준비물, 유의사항)</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. 마크다운 문법 -->
+                    <section id="markdown">
+                        <h2 class="section-header">3. 마크다운 문법</h2>
+                        <p>마크다운은 간단한 기호를 사용해 텍스트를 구조화하는 경량 마크업 언어입니다. AI에게 프롬프트를 작성할 때 마크다운을 활용하면 더 명확하고 체계적인 요청이 가능합니다.</p>
+
+                        <div class="card mb-4">
+                            <div class="card-body p-0">
+                                <table class="table table-striped mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>기능</th>
+                                            <th>문법</th>
+                                            <th>설명</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>제목</td>
+                                            <td><code># 제목1</code>, <code>## 제목2</code></td>
+                                            <td>글자 크기로 구조 구분</td>
+                                        </tr>
+                                        <tr>
+                                            <td>강조</td>
+                                            <td><code>**굵게**</code>, <code>*기울임*</code></td>
+                                            <td>텍스트 강조</td>
+                                        </tr>
+                                        <tr>
+                                            <td>목록</td>
+                                            <td><code>- 항목</code> 또는 <code>1. 순서</code></td>
+                                            <td>리스트 작성</td>
+                                        </tr>
+                                        <tr>
+                                            <td>코드</td>
+                                            <td><code>`코드`</code>, <code>```블록```</code></td>
+                                            <td>코드나 텍스트 박스</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <h5 class="fw-bold mb-3">📝 마크다운 활용 프롬프트 예시</h5>
+                            <div class="prompt-code"># 4학년 사회 수업 계획안 작성
+
+## 요구사항
+- 단원: 우리 지역의 역사
+- 차시: 3/8차시
+- 학습목표: 우리 지역의 문화재 이해하기
+
+## 포함 내용
+1. 도입 활동 (10분)
+2. 전개 활동 (25분)
+3. 정리 활동 (5분)</div>
+                        </div>
+                    </section>
+
+                    <!-- 4. 구글 제미나이 스토리북 -->
+                    <section id="storybook">
+                        <h2 class="section-header">4. 구글 제미나이 스토리북 활용</h2>
+                        <p>구글 제미나이는 교육용 스토리북을 쉽게 만들 수 있는 강력한 도구입니다. 교과 내용과 연계된 재미있는 이야기로 학생들의 학습 흥미를 높일 수 있습니다.</p>
+
+                        <div class="example-box">
+                            <h5 class="fw-bold">📚 스토리북 생성 프롬프트 예시</h5>
+                            <ul class="list-unstyled mb-0 mt-3">
+                                <li class="mb-2"><strong>요청:</strong> 3학년 과학 '지층과 화석' 단원의 도입을 위한 5분짜리 이야기를 만들어주세요.</li>
+                                <li class="mb-2"><strong>주인공:</strong> 공룡을 좋아하는 초등학생 '민수'</li>
+                                <li class="mb-2"><strong>배경:</strong> 박물관 견학</li>
+                                <li class="mb-2"><strong>학습 목표:</strong> 화석이 만들어지는 과정에 대한 호기심 유발</li>
+                                <li class="mb-2"><strong>분량:</strong> A4 1장 정도</li>
+                                <li><strong>어조:</strong> 초등학생이 이해하기 쉬운 친근한 말투</li>
+                            </ul>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="tip-box h-100">
+                                    <h5 class="fw-bold"><i class="fas fa-lightbulb text-warning me-2"></i>활용 팁</h5>
+                                    <ul class="list-unstyled small check-list">
+                                        <li><i class="fas fa-caret-right"></i><strong>구체적인 설정 제시:</strong> 주인공, 배경, 상황 명확히 지정</li>
+                                        <li><i class="fas fa-caret-right"></i><strong>학습 목표 연계:</strong> 핵심 개념이 자연스럽게 녹아들도록</li>
+                                        <li><i class="fas fa-caret-right"></i><strong>대상 학년 고려:</strong> 발달 수준에 맞는 어휘/문장</li>
+                                        <li><i class="fas fa-caret-right"></i><strong>반복 수정 활용:</strong> '더 재미있게', '쉽게' 등 개선 요청</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100 bg-light border-0">
+                                    <div class="card-body">
+                                        <h5 class="fw-bold">🏫 교과 적용 사례</h5>
+                                        <ul class="list-unstyled small check-list">
+                                            <li><i class="fas fa-book"></i><strong>국어:</strong> 인물 성격 표현, 상황별 대화</li>
+                                            <li><i class="fas fa-calculator"></i><strong>수학:</strong> 일상 속 수학 문제, 도형 모험</li>
+                                            <li><i class="fas fa-flask"></i><strong>과학:</strong> 원리 발견, 실험 과정 탐험</li>
+                                            <li><i class="fas fa-landmark"></i><strong>사회:</strong> 역사적 사건 배경, 지역 문화 소개</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="warning-box">
+                            <h5 class="fw-bold text-danger"><i class="fas fa-exclamation-triangle me-2"></i>주의사항</h5>
+                            <ul class="mb-0">
+                                <li><strong>팩트 체크 필수:</strong> AI가 생성한 내용의 정확성 확인</li>
+                                <li><strong>교사의 창의성 더하기:</strong> AI 초안에 교사의 경험/아이디어 추가</li>
+                                <li><strong>학급 특성 반영:</strong> 학생들의 관심사와 수준 고려하여 수정</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- 5. 구글 제미나이 이미지 생성 -->
+                    <section id="image-gen">
+                        <h2 class="section-header">5. 구글 제미나이 이미지 생성과 편집</h2>
+                        <p>텍스트 설명만으로 교육용 이미지를 생성할 수 있습니다. 수업 자료, 학습지 삽화, 교실 게시물 등 다양한 용도로 활용 가능합니다.</p>
+
+                        <div class="example-box">
+                            <h5 class="fw-bold">🎨 이미지 생성 프롬프트 예시</h5>
+                            <p class="mb-2">"학급 규칙 게시물에 사용할 캐릭터 이미지를 만들어주세요."</p>
+                            <ul class="list-unstyled small bg-white p-3 rounded border">
+                                <li><strong>스타일:</strong> 귀엽고 친근한 느낌의 일러스트</li>
+                                <li><strong>캐릭터:</strong> 웃는 얼굴의 초등학생 (남녀 각 1명)</li>
+                                <li><strong>동작:</strong> 손을 들고 있는 모습</li>
+                                <li><strong>배경:</strong> 밝은 파스텔 톤, 단순한 배경</li>
+                                <li><strong>용도:</strong> 교실 게시판용, A4 사이즈 출력</li>
+                            </ul>
+                        </div>
+
+                        <h5 class="fw-bold mt-4 mb-3">효과적인 이미지 생성 팁</h5>
+                        <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+                            <div class="col"><div class="p-3 border rounded bg-white"><strong>스타일 명확히:</strong> 일러스트, 사실적, 만화 등</div></div>
+                            <div class="col"><div class="p-3 border rounded bg-white"><strong>주요 요소 강조:</strong> 가장 중요한 부분 먼저 언급</div></div>
+                            <div class="col"><div class="p-3 border rounded bg-white"><strong>색상/분위기:</strong> 원하는 색감 설명</div></div>
+                            <div class="col"><div class="p-3 border rounded bg-white"><strong>용도/크기:</strong> PPT용, 학습지용 등 명시</div></div>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">교육 현장 활용 아이디어</div>
+                            <div class="card-body">
+                                <ul class="row list-unstyled mb-0">
+                                    <li class="col-md-6 mb-2">🖼️ <strong>수업 자료:</strong> PPT 삽화, 개념 그림</li>
+                                    <li class="col-md-6 mb-2">📝 <strong>학습지:</strong> 문제 상황 그림, 어휘 카드</li>
+                                    <li class="col-md-6 mb-2">🏫 <strong>교실 환경:</strong> 규칙 게시물, 게시판 디자인</li>
+                                    <li class="col-md-6 mb-0">🏆 <strong>기타:</strong> 상장, 안내 포스터, 학급 캐릭터</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <strong>⚠️ 이미지 사용 시 유의사항</strong><br>
+                            저작권 확인 (출처 표기), 실존 인물 유사 이미지 주의 (가상 캐릭터 권장), 교육적 적절성 반드시 검토
+                        </div>
+                    </section>
+
+                    <!-- 6. 바이브 코딩 -->
+                    <section id="vibe-coding">
+                        <h2 class="section-header">6. 바이브 코딩 (Vibe Coding)</h2>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="flex-grow-1">
+                                <h4 class="fw-bold">자연어로 프로그램 만들기</h4>
+                                <p>바이브 코딩은 프로그래밍 언어 없이 자연어로 프로그램을 만드는 방식입니다. AI에게 원하는 기능을 설명하면 실제 작동하는 코드를 생성해줍니다.</p>
+                            </div>
+                            <div class="ms-3 d-none d-md-block">
+                                <i class="fas fa-code fa-3x text-primary opacity-50"></i>
+                            </div>
+                        </div>
+
+                        <div class="card border-primary mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold text-primary">💻 실습: 영어 플래시카드 만들기</h5>
+                                <p class="card-subtitle text-muted mb-3">3학년 영어 교과서 주요 단어로 게임 만들기</p>
+                                <hr>
+                                <h6>기능 요구사항:</h6>
+                                <ul>
+                                    <li>영어 단어를 보여주고, 클릭하면 한글 뜻 나타나기</li>
+                                    <li>다음/이전 버튼으로 카드 넘기기</li>
+                                    <li>모바일/태블릿 반응형</li>
+                                </ul>
+                                <h6>세부 설정:</h6>
+                                <ul>
+                                    <li>단어: apple(사과), book(책) 등 10개</li>
+                                    <li>디자인: 큰 글자, 밝은 색상, 큰 버튼</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="tip-box">
+                            <h5 class="fw-bold">💡 바이브 코딩 활용 팁</h5>
+                            <ol class="mb-0">
+                                <li class="mb-2"><strong>단계적 설명:</strong> '버튼을 누르면', '클릭하면' 등 동작 구체화</li>
+                                <li class="mb-2"><strong>환경 명시:</strong> PC용, 태블릿용, 모바일용</li>
+                                <li class="mb-2"><strong>디자인 가이드:</strong> 색상, 글자 크기 구체적으로</li>
+                                <li><strong>점진적 개발:</strong> 간단한 기능부터 만들고 추가하기</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <!-- 7. 구글 제미나이 캔바스 -->
+                    <section id="canvas">
+                        <h2 class="section-header">7. 구글 제미나이 캔바스 활용</h2>
+                        <p>제미나이 캔바스는 긴 문서를 작성하고 편집할 수 있는 AI 작업 공간입니다. 수업 계획안, 학습지, 평가 문항 등 교육 문서를 효율적으로 작성할 수 있습니다.</p>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-header bg-secondary text-white">주요 기능</div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled check-list">
+                                            <li><i class="fas fa-pen"></i><strong>문서 초안 작성:</strong> 계획안, 가정통신문</li>
+                                            <li><i class="fas fa-edit"></i><strong>부분 수정:</strong> 특정 문단만 선택 수정</li>
+                                            <li><i class="fas fa-list-ol"></i><strong>구조화:</strong> 논리적 재구성</li>
+                                            <li><i class="fas fa-check-double"></i><strong>오류 교정:</strong> 맞춤법/문법 수정</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100 border-success">
+                                    <div class="card-header bg-success text-white">활용 예시 (4단계)</div>
+                                    <div class="card-body">
+                                        <ol class="small mb-0">
+                                            <li class="mb-2"><strong>1단계:</strong> '4학년 과학 식물의 한살이 1차시 수업 계획안' 생성</li>
+                                            <li class="mb-2"><strong>2단계:</strong> 도입 부분 선택 → '흥미 유발하도록 수정'</li>
+                                            <li class="mb-2"><strong>3단계:</strong> 평가 계획 선택 → '성취기준 연계 문항 추가'</li>
+                                            <li><strong>4단계:</strong> 전체 문서 → '표 형식으로 재구성'</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 결론 -->
+                    <div class="text-center mt-5 pt-5 border-top">
+                        <h3 class="fw-bold mb-3">"생성형 인공지능은 최고의 비서입니다."</h3>
+                        <p class="lead text-secondary">AI는 교사를 대체하는 것이 아니라,<br>교사의 창의성과 전문성을 더욱 빛나게 하는 도구입니다.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white py-4 mt-5 border-top">
+        <div class="container text-center">
+            <p class="text-muted mb-0">© 2024 AI 활용 안내서. All rights reserved.</p>
+            <small class="text-muted">Based on uploaded document by Teacher Cho Gi-seok</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
